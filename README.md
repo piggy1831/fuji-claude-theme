@@ -8,7 +8,7 @@ Mount Fuji scene behind the chat that follows the season in Japan:
 - **Autumn** (Sep–Nov): red and orange maple, golden cloud, snow to about 45%
 - **Winter** (Dec–Feb): bare snowy branches, light snowfall, deep snow on Fuji
 
-Swans float on the lake, birds cross the sky now and then, and leaves or petals drift
+Swans glide from the sides of the lake to the middle and back, birds cross the sky now and then, and leaves or petals drift
 down at the sides. Motion is slow and the middle of the screen stays calm so text is easy
 to read. With reduced motion turned on, the scene stays still.
 
@@ -17,9 +17,10 @@ while the words stay clear. Your own messages keep the app's normal bubble.
 
 ## Play
 
-- **Tap the scene:** in the desktop app, click anywhere on the Fuji background and a soft
-  burst of sakura petals drifts out from where you clicked, then fades within about a
-  second. The scene keeps moving the whole time; the burst is drawn on top of it.
+- **Tap the scene:** in the desktop app, click anywhere on the Fuji background and a little
+  burst of sakura petals, nigiri sushi, onigiri and a daruma drifts out from where you
+  clicked, mixed differently each time, then fades within about a second. The scene keeps
+  moving the whole time; the burst is drawn on top of it.
 - **Fuji garden panel:** a small panel with **Sakura**, **Sushi**, **Kimono** and
   **Surprise me** buttons, each setting off its own burst of sakura, sushi, onigiri, kimono, paper fans, lanterns, a daruma or a torii gate. On desktop it opens beside the
   chat by itself; anywhere, type `/fuji-garden` to open it. The phone app doesn't place

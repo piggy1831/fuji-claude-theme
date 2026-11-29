@@ -310,7 +310,8 @@ const swan = (x: number, y: number, s: number, cls: string) =>
   '<ellipse class="ring r1" cx="4" cy="5" rx="34" ry="5"/><ellipse class="ring r2" cx="4" cy="5" rx="34" ry="5"/>' +
   `<g class="swr" transform="matrix(1 0 0 -0.7 0 7.8)">${SWAN}</g>${SWAN}</g></g></g>`
 
-const SWANS = swan(330, 792, 1.35, 'swim1') + swan(410, 812, 1.1, 'swim2') + swan(1250, 840, 1.15, 'swim3')
+// Each swan starts near a side of the lake, glides towards the middle, turns and glides back.
+const SWANS = swan(200, 792, 1.35, 'swim1') + swan(270, 812, 1.1, 'swim2') + swan(1400, 840, 1.15, 'swim3')
 
 // A few birds crossing the sky now and then, wings beating slowly.
 const BIRD = '<path class="bird" d="M-9 0 Q -4.5 -5 0 0 Q 4.5 -5 9 0"/>'
@@ -560,9 +561,9 @@ const MOTION = `
 .cloud { animation: float 46s ease-in-out infinite alternate; }
 .cloud2 { animation: float 60s ease-in-out -20s infinite alternate; }
 .shim { animation: shimmer 24s linear infinite; }
-.swim1 { animation: swim 60s ease-in-out infinite; }
-.swim2 { animation: swim 72s ease-in-out -18s infinite; }
-.swim3 { animation: swim 84s ease-in-out -40s infinite; }
+.swim1 { animation: swim1 80s ease-in-out infinite; }
+.swim2 { animation: swim2 96s ease-in-out -30s infinite; }
+.swim3 { animation: swim3 88s ease-in-out -10s infinite; }
 .bob { animation: bob 5s ease-in-out infinite alternate; }
 .ring { transform-box: fill-box; transform-origin: center; animation: ring 8s ease-out infinite; }
 .r2 { animation-delay: -4s; }
@@ -586,13 +587,28 @@ const MOTION = `
   from { transform: translateX(-60px); }
   to { transform: translateX(60px); }
 }
-@keyframes swim {
-  0% { transform: translateX(30px) scaleX(1); }
-  46% { transform: translateX(-30px) scaleX(1); }
-  50% { transform: translateX(-30px) scaleX(-1); }
-  96% { transform: translateX(30px) scaleX(-1); }
-  100% { transform: translateX(30px) scaleX(1); }
+@keyframes swim1 {
+  0% { transform: translateX(0px) scaleX(-1); }
+  46% { transform: translateX(370px) scaleX(-1); }
+  50% { transform: translateX(370px) scaleX(1); }
+  96% { transform: translateX(0px) scaleX(1); }
+  100% { transform: translateX(0px) scaleX(-1); }
 }
+@keyframes swim2 {
+  0% { transform: translateX(0px) scaleX(-1); }
+  46% { transform: translateX(336px) scaleX(-1); }
+  50% { transform: translateX(336px) scaleX(1); }
+  96% { transform: translateX(0px) scaleX(1); }
+  100% { transform: translateX(0px) scaleX(-1); }
+}
+@keyframes swim3 {
+  0% { transform: translateX(0px) scaleX(1); }
+  46% { transform: translateX(-391px) scaleX(1); }
+  50% { transform: translateX(-391px) scaleX(-1); }
+  96% { transform: translateX(0px) scaleX(-1); }
+  100% { transform: translateX(0px) scaleX(1); }
+}
+
 @keyframes bob {
   from { transform: translateY(0px); }
   to { transform: translateY(1.5px); }
