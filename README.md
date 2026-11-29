@@ -1,0 +1,54 @@
+# Fuji Serenity: a Claude theme
+
+A calm white and dark-blue theme for the Claude desktop and mobile apps, with a living
+Mount Fuji scene behind the chat that follows the season in Japan:
+
+- **Spring** (Mar–May): cherry blossom, pink light, heavy snow on Fuji
+- **Summer** (Jun–Aug): green maple leaves, uneven patches of snow near the summit
+- **Autumn** (Sep–Nov): red and orange maple, golden cloud, snow to about 45%
+- **Winter** (Dec–Feb): bare snowy branches, light snowfall, deep snow on Fuji
+
+Swans float on the lake, birds cross the sky now and then, and leaves or petals drift
+down at the sides. Motion is slow and the middle of the screen stays calm so text is easy
+to read. With reduced motion turned on, the scene stays still.
+
+Claude's replies sit on a see-through "liquid glass" card, so the scene shows through
+while the words stay clear. Your own messages keep the app's normal bubble.
+
+## Play
+
+- **Tap the scene:** click or tap anywhere on the Fuji background and a little burst of
+  sakura, sushi, onigiri, a kimono, a paper fan, a lantern, a daruma and a torii gate pops
+  out where you tapped, then fades within a second.
+- **Fuji garden panel:** a small panel with **Sakura**, **Sushi**, **Kimono** and
+  **Surprise me** buttons, each setting off its own burst. On desktop it opens beside the
+  chat by itself; anywhere, type `/fuji-garden` to open it. The phone app doesn't place
+  panels beside the chat, so there it opens only with `/fuji-garden`.
+
+## Install
+
+This repository is private, so your computer needs a GitHub login for git first
+(an SSH key, or `gh auth login` then `gh auth setup-git`).
+
+At the prompt of a Claude Code terminal session:
+
+```
+/plugin install fuji-serenity --marketplace piggy1831/fuji-claude-theme
+```
+
+From a shell:
+
+```
+claude plugin install fuji-serenity --marketplace piggy1831/fuji-claude-theme
+```
+
+In the desktop app: click + next to the prompt box, then Plugins, Add marketplace with
+`piggy1831/fuji-claude-theme`, then Add plugin.
+
+The theme draws in the desktop and mobile apps, not in the terminal.
+
+## What it can access
+
+Nothing beyond drawing the theme. It sets the theme's colours and background scene when a
+session starts, reads the clock to pick the season, and may show a short status line. It
+makes no network requests and reads no files.

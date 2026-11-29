@@ -1,0 +1,5 @@
+{
+  "name": "fuji-claude-theme",
+  "owner": { "name": "piggy1831" },
+  "plugins": [{ "name": "fuji-serenity", "source": "./" }]
+}
