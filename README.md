@@ -20,7 +20,7 @@ while the words stay clear. Your own messages keep the app's normal bubble.
 - **Tap the scene:** in the desktop app, click anywhere on the Fuji background and a little
   burst of things that belong to the season drifts out from where you clicked, then fades
   within about a second:
-  - **Spring:** sakura petals and sakura mochi
+  - **Spring:** sakura petals, sakura flowers and sakura mochi
   - **Summer:** watermelon, goldfish and uchiwa fans
   - **Autumn:** red maple leaves, ginkgo leaves, persimmons and chestnuts
   - **Winter:** mikan, snowmen, daruma and red camellias
