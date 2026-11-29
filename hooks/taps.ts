@@ -3,7 +3,7 @@
 //
 // The things are drawn once, in detail, into a sheet of stickers (an atlas) when the theme
 // starts: each from up to 12 simple parts (ovals, rounded boxes, lines, rings and
-// triangles), the way the hand-drawn burst icons were. Each press then places ten
+// triangles), the way the hand-drawn burst icons were. Each press then places five
 // stickers, chosen from the season shown, which pop out with a small bounce, drift
 // outwards, sink and fade, all gone within about 1.2 seconds. Petals and leaves sway and
 // turn over as they fall. Nothing flashes: one faint ring a press, and each thing crosses
@@ -14,7 +14,8 @@ import {
   shader, shapes, sign, signed, sin, size, smoothstep, sqrt, buffer, table, values, vec2, vec3, vec4,
 } from 'claude-code/shader'
 
-const ITEMS = 10
+// Things in one burst: a few, so it stays light and calm.
+const ITEMS = 5
 const LIFE = 1.2
 // Pointers the burst follows at once.
 const PRESSES = 4
@@ -60,7 +61,7 @@ const SPIN = table([
 // The season the theme shows, set by the theme: 0 spring, 1 summer, 2 autumn, 3 winter.
 const season = values({ index: [0, 3] })
 
-// Slots in each season's ring of things. A press takes ten in a row from a starting place
+// Slots in each season's ring of things. A press takes five in a row from a starting place
 // picked from where it landed, so each burst holds a different handful.
 const RING = 20
 
@@ -683,8 +684,9 @@ const items = shapes(
     if (press >= pointerCount || ptr.down < 0.5 || t >= LIFE) {
       return { hide: true }
     }
-    const path = PATH.at(i)
-    const spinRow = SPIN.at(i)
+    // Every other direction, so five things still spread evenly around the press.
+    const path = PATH.at(i * 2)
+    const spinRow = SPIN.at(i * 2)
     // Each press starts the mix at a different slot, picked from where it landed.
     const shift = floor(fract(sin(ptr.at.x * 0.0731 + ptr.at.y * 0.1173) * 437.5) * RING)
     const row = clamp(floor(season.index + 0.5), 0, 3)
