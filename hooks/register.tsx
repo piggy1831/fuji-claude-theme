@@ -170,17 +170,18 @@ const RIGHT: Leaf[] = LEFT.map(([x, y, s, r, t], i) => [
   (((t + i) % 3) + 1) as 1 | 2 | 3,
 ])
 
-// What hangs on the branches. Each piece flutters on its own phase.
-const decorate = (season: Season, list: Leaf[], seed: number) =>
+// What hangs on the branches. The leaves move together with their branch's slow sway
+// rather than each on its own: hundreds of separate animations make the scene too heavy,
+// and the app then holds the whole scene still.
+const decorate = (season: Season, list: Leaf[]) =>
   list
-    .map(([x, y, s, r, t], i) => {
+    .map(([x, y, s, r, t]) => {
       if (season === 'winter') {
         return `<ellipse class="clump" cx="${x}" cy="${y - 4}" rx="${(11 * s).toFixed(1)}" ry="${(4 * s).toFixed(1)}"/>`
       }
-      const flutter = ['fa', 'fb', 'fc'][Math.floor(seeded(seed + i) * 3)]
       // Each leaf or blossom reuses one shape drawn once in the scene's defs.
       const shape = season === 'spring' ? `<use href="#sk${t}"/>` : `<use href="#lf${t}"/>`
-      return `<g transform="translate(${x} ${y}) rotate(${r.toFixed(1)}) scale(${s.toFixed(2)})"><g class="${flutter}">${shape}</g></g>`
+      return `<g transform="translate(${x} ${y}) rotate(${r.toFixed(1)}) scale(${s.toFixed(2)})">${shape}</g>`
     })
     .join('')
 
@@ -556,10 +557,6 @@ const MOTION = `
 }
 .swl { transform-box: view-box; transform-origin: 0px 40px; animation: sway 7s ease-in-out infinite; }
 .swr2 { transform-box: view-box; transform-origin: 1600px 40px; animation: sway 8s ease-in-out -3s infinite; }
-.fa, .fb, .fc { transform-box: fill-box; transform-origin: 50% 80%; }
-.fa { animation: flutter 5.2s ease-in-out infinite; }
-.fb { animation: flutter 6.4s ease-in-out -2s infinite; }
-.fc { animation: flutter 7.3s ease-in-out -4s infinite; }
 .cloud { animation: float 46s ease-in-out infinite alternate; }
 .cloud2 { animation: float 60s ease-in-out -20s infinite alternate; }
 .shim { animation: shimmer 24s linear infinite; }
@@ -580,10 +577,6 @@ const MOTION = `
 @keyframes sway {
   0%, 100% { transform: rotate(-1.2deg); }
   50% { transform: rotate(1.2deg); }
-}
-@keyframes flutter {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(4deg); }
 }
 @keyframes float {
   from { transform: translateX(-26px); }
@@ -741,11 +734,11 @@ ${SWANS}
 ${falling.svg}
 <g class="posl"><g class="swl">
 ${BRANCH_LEFT}${winter ? SNOWLINE_LEFT : ''}
-${decorate(season, LEFT, 11)}
+${decorate(season, LEFT)}
 </g></g>
 <g class="posr"><g class="swr2">
 ${BRANCH_RIGHT}${winter ? SNOWLINE_RIGHT : ''}
-${decorate(season, RIGHT, 53)}
+${decorate(season, RIGHT)}
 </g></g>
 </svg>`
 }
