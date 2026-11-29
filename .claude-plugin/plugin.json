@@ -1,6 +1,6 @@
 {
   "name": "fuji-serenity",
-  "version": "0.3.5",
-  "description": "A calm white and dark-blue theme with a living Mount Fuji scene that follows the season in Japan, with cute Japanese bursts on click and a Fuji garden panel.",
+  "version": "0.3.6",
+  "description": "A calm white and dark-blue theme with a living Mount Fuji scene that follows the season in Japan, with sakura petal bursts on click and a Fuji garden panel.",
   "types": "./types/index.d.ts"
 }

@@ -17,11 +17,11 @@ while the words stay clear. Your own messages keep the app's normal bubble.
 
 ## Play
 
-- **Tap the scene:** click or tap anywhere on the Fuji background and a little burst of
-  sakura, sushi, onigiri, a kimono, a paper fan, a lantern, a daruma and a torii gate pops
-  out where you tapped, then fades within a second.
+- **Tap the scene:** in the desktop app, click anywhere on the Fuji background and a soft
+  burst of sakura petals drifts out from where you clicked, then fades within about a
+  second. The scene keeps moving the whole time; the burst is drawn on top of it.
 - **Fuji garden panel:** a small panel with **Sakura**, **Sushi**, **Kimono** and
-  **Surprise me** buttons, each setting off its own burst. On desktop it opens beside the
+  **Surprise me** buttons, each setting off its own burst of sakura, sushi, onigiri, kimono, paper fans, lanterns, a daruma or a torii gate. On desktop it opens beside the
   chat by itself; anywhere, type `/fuji-garden` to open it. The phone app doesn't place
   panels beside the chat, so there it opens only with `/fuji-garden`.
 

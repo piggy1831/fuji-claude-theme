@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register, ThemeMessageRule, ThemeSetArgs } from 'claude-code'
 
-import type { Burst, GardenBurst, GardenKind } from '../types'
+import type { GardenBurst, GardenKind } from '../types'
 import { burstMarkup, GARDEN_SCENE } from './bursts.js'
 import { makeColors } from './make-colors.js'
 
@@ -560,9 +560,9 @@ const MOTION = `
 .cloud { animation: float 46s ease-in-out infinite alternate; }
 .cloud2 { animation: float 60s ease-in-out -20s infinite alternate; }
 .shim { animation: shimmer 24s linear infinite; }
-.swim1 { animation: swim 30s ease-in-out infinite alternate; }
-.swim2 { animation: swim 36s ease-in-out -9s infinite alternate; }
-.swim3 { animation: swim 42s ease-in-out -20s infinite alternate; }
+.swim1 { animation: swim 60s ease-in-out infinite; }
+.swim2 { animation: swim 72s ease-in-out -18s infinite; }
+.swim3 { animation: swim 84s ease-in-out -40s infinite; }
 .bob { animation: bob 5s ease-in-out infinite alternate; }
 .ring { transform-box: fill-box; transform-origin: center; animation: ring 8s ease-out infinite; }
 .r2 { animation-delay: -4s; }
@@ -587,8 +587,11 @@ const MOTION = `
   to { transform: translateX(60px); }
 }
 @keyframes swim {
-  from { transform: translateX(-28px); }
-  to { transform: translateX(28px); }
+  0% { transform: translateX(30px) scaleX(1); }
+  46% { transform: translateX(-30px) scaleX(1); }
+  50% { transform: translateX(-30px) scaleX(-1); }
+  96% { transform: translateX(30px) scaleX(-1); }
+  100% { transform: translateX(30px) scaleX(1); }
 }
 @keyframes bob {
   from { transform: translateY(0px); }
@@ -756,42 +759,13 @@ const sceneFor = (season: Season) => {
 // The Fuji garden panel and its bursts.
 const PANE = 'fuji-garden'
 
-// The latest burst on the scene and in the panel. Change a shape tag when its fields
+// The latest burst in the panel. Change a shape tag when its fields
 // change, so a value stored by an earlier version is set aside.
-const burst = atom({ plugin: 'fuji-serenity', key: 'burst' } as const, null as Burst | null, { shape: 'burst-1' })
 const garden = atom({ plugin: 'fuji-serenity', key: 'garden' } as const, null as GardenBurst | null, {
   shape: 'garden-1',
 })
 
-// The motion test: /fuji-motion-test cycles off -> C -> D -> E -> off.
-// C: the full Fuji scene as one drawing. D: the same with branches and clouds held still.
-// E: the simple moving sun inside the two-layer setup the theme normally uses.
-const motionTest = atom({ plugin: 'fuji-serenity', key: 'motionTest' } as const, 0, { shape: 'motion-test-2' })
-
-// One big, slow, obvious motion: a sun gliding across the sky and a square turning. If
-// this doesn't move, the app is holding all background animation still.
-const MOTION_TEST =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">' +
-  '<style>' +
-  '.sun { animation: glide 6s ease-in-out infinite alternate; }' +
-  '.box { transform-box: fill-box; transform-origin: center; animation: turn 8s linear infinite; }' +
-  '@keyframes glide { from { transform: translateX(0px); } to { transform: translateX(1000px); } }' +
-  '@keyframes turn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }' +
-  '</style>' +
-  '<rect width="1600" height="1000" fill="#dbe7f3"/>' +
-  '<circle class="sun" cx="300" cy="300" r="90" fill="#f2a65a"/>' +
-  '<rect class="box" x="740" y="620" width="120" height="120" rx="12" fill="#3f6fa3"/>' +
-  '</svg>'
-
 let openedGarden = false
-
-// Taps draw on their own see-through layer over the scene. The scene's own drawing never
-// changes when you tap, so its slow motion carries on undisturbed; only this layer is
-// redrawn. A burst sits exactly where the tap landed, whatever the shape of the screen.
-const tapLayer = (last: Burst | null) =>
-  '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">' +
-  (last === null ? '' : burstMarkup(last.id, last.x, last.y, 'surprise')) +
-  '</svg>'
 
 const gardenPicture = (last: GardenBurst | null) =>
   '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200">' +
@@ -804,10 +778,6 @@ export const register: Register = on => {
     await $.command.register({
       name: 'fuji-garden',
       description: 'Open the Fuji garden panel: press a button for a burst of sakura, sushi or kimono',
-    })
-    await $.command.register({
-      name: 'fuji-motion-test',
-      description: 'Find out why the background holds still: cycles tests C, D and E, then back to Fuji',
     })
 
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
@@ -845,32 +815,6 @@ export const register: Register = on => {
     return { text: 'Fuji garden opened. Press a button for a burst.' }
   })
 
-  on('command.run', { command: 'fuji-motion-test' }, async $ => {
-    let mode = 0
-    await update($, motionTest, current => {
-      mode = (current + 1) % 4
-      return mode
-    })
-    const text = [
-      'Motion test off: back to Fuji.',
-      'Test C (full Fuji, one drawing): do the swans bob, birds fly, leaves fall and branches sway? Run /fuji-motion-test again for test D.',
-      'Test D (Fuji with branches and clouds still): do the swans bob, birds fly and leaves fall? Run /fuji-motion-test again for test E.',
-      'Test E (the sun in two layers): does the sun glide and the square turn? Run /fuji-motion-test again to return to Fuji.',
-    ][mode]
-
-    return { text: text ?? 'Motion test changed.' }
-  })
-
-  // A click or tap on the Fuji scene pops a burst of Japanese treats where it landed.
-  on('ui.pointer', async ($, e, next) => {
-    if (SEASONS.some(s => e.scene === `fuji-${s}`)) {
-      const now = await $.clock.now()
-      await update($, burst, () => ({ id: now, x: e.x, y: e.y }))
-    }
-
-    return next(e)
-  })
-
   on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
     if (e.surface !== 'desktop' && e.surface !== 'mobile') {
       return next(e)
@@ -882,29 +826,6 @@ export const register: Register = on => {
       return next(e)
     }
 
-    // The motion test draws one of three test backgrounds in place of the usual one.
-    const test = await read($, motionTest)
-    if (test === 1 || test === 2) {
-      const { Svg } = $.ui.resolve(e)
-      const scene = test === 1 ? sceneFor(named) : buildScene(named, true)
-
-      return <Svg source={scene} alt={`Motion test: Fuji in ${named}`} isInteractive />
-    }
-    if (test === 3) {
-      const { Box, Svg } = $.ui.resolve(e)
-
-      return (
-        <Box key="fuji" position="relative" width="100%" height="100%">
-          <Box key="scene" width="100%" height="100%">
-            <Svg source={MOTION_TEST} alt="Motion test: a sun gliding and a square turning" isInteractive />
-          </Box>
-          <Box key="taps" position="absolute" top={0} left={0} width="100%" height="100%">
-            <Svg source={tapLayer(null)} alt="Empty tap layer" isInteractive />
-          </Box>
-        </Box>
-      )
-    }
-
     // Where the app docks panels beside the chat (desktop), open the garden once on its
     // own. The phone app doesn't dock panels, so there it opens only with /fuji-garden.
     if (!openedGarden && e.viewport?.isFullscreen === true) {
@@ -912,22 +833,16 @@ export const register: Register = on => {
       void $.ui.open({ id: PANE, title: 'Fuji garden' })
     }
 
-    const last = await read($, burst)
-    const { Box, Svg } = $.ui.resolve(e)
+    const { Shader, Svg } = $.ui.resolve(e)
+    const picture = <Svg source={sceneFor(named)} alt={`Mount Fuji in ${named} above a still lake with swans`} isInteractive />
 
-    // Two layers: the scene underneath, kept the same on every redraw, and the tap layer
-    // laid over it. The tap layer is always there (empty until a tap) so the scene's place
-    // in the drawing never changes.
-    return (
-      <Box key="fuji" position="relative" width="100%" height="100%">
-        <Box key="scene" width="100%" height="100%">
-          <Svg source={sceneFor(named)} alt={`Mount Fuji in ${named} above a still lake with swans`} isInteractive />
-        </Box>
-        <Box key="taps" position="absolute" top={0} left={0} width="100%" height="100%">
-          <Svg source={tapLayer(last)} alt="Bursts of sakura, sushi and kimono where you tapped" isInteractive />
-        </Box>
-      </Box>
-    )
+    // One drawing, never redrawn by a tap. On desktop a GPU layer over it answers each press
+    // with a soft burst of sakura petals by itself; the phone app shows the scene alone.
+    if (e.surface !== 'desktop') {
+      return picture
+    }
+
+    return <Shader module="./taps.ts">{picture}</Shader>
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
