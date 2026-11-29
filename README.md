@@ -18,10 +18,15 @@ while the words stay clear. Your own messages keep the app's normal bubble.
 ## Play
 
 - **Tap the scene:** in the desktop app, click anywhere on the Fuji background and a little
-  burst drifts out from where you clicked, then fades within about a second. In spring,
-  the sakura season, it's sakura petals; in summer, autumn and winter it's nigiri sushi,
-  onigiri and daruma, mixed differently each time. The scene keeps moving the whole time;
-  the burst is drawn on top of it.
+  burst of things that belong to the season drifts out from where you clicked, then fades
+  within about a second:
+  - **Spring:** sakura petals and sakura mochi
+  - **Summer:** watermelon, goldfish and uchiwa fans
+  - **Autumn:** red maple leaves, ginkgo leaves, persimmons and chestnuts
+  - **Winter:** mikan, snowmen, daruma and red camellias
+
+  The mix changes with every tap. The scene keeps moving the whole time; the burst is
+  drawn on top of it.
 - **Fuji garden panel:** a small panel with **Sakura**, **Sushi**, **Kimono** and
   **Surprise me** buttons, each setting off its own burst of sakura, sushi, onigiri, kimono, paper fans, lanterns, a daruma or a torii gate. On desktop it opens beside the
   chat by itself; anywhere, type `/fuji-garden` to open it. The phone app doesn't place
