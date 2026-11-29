@@ -25,7 +25,9 @@ while the words stay clear. Your own messages keep the app's normal bubble.
   - **Autumn:** red maple leaves, ginkgo leaves, persimmons and chestnuts
   - **Winter:** mikan, snowmen, daruma and red camellias
 
-  The mix changes with every tap. The scene keeps moving the whole time; the burst is
+  Now and then a nigiri, a little torii gate or a kimono dyed in the season's colours
+  turns up too. Every colour leans slightly towards the theme's soft blue-white, so a
+  burst always looks like one family. The mix changes with every tap. The scene keeps moving the whole time; the burst is
   drawn on top of it.
 - **Fuji garden panel:** a small panel with **Sakura**, **Sushi**, **Kimono** and
   **Surprise me** buttons, each setting off its own burst of sakura, sushi, onigiri, kimono, paper fans, lanterns, a daruma or a torii gate. On desktop it opens beside the
