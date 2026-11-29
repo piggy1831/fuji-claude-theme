@@ -75,11 +75,10 @@ export const burstMarkup = (id: number, x: number, y: number, kind: GardenKind, 
     const scale = (0.85 + seeded(id + i + 130) * 0.4).toFixed(2)
     const delay = Math.round(seeded(id + i + 170) * 120)
     const name = `${tag}i${i}`
-    // At rest (no motion, or motion held still) each icon sits in its spread-out place, so
-    // the burst still shows. With motion, it pops out from the tap and fades away.
+    // Each icon pops out from the tap, drifts a little and fades away, once. At rest it is
+    // hidden, so a burst never sticks on screen when motion is turned off.
     css +=
-      `.${name} { opacity: 1; transform: translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${scale}) rotate(${turn}deg); ` +
-      `animation: ${name} 1.2s cubic-bezier(0.23, 1, 0.32, 1) ${delay}ms 1 both; }\n` +
+      `.${name} { opacity: 0; animation: ${name} 1.2s cubic-bezier(0.23, 1, 0.32, 1) ${delay}ms 1 both; }\n` +
       `@keyframes ${name} {\n` +
       `  0% { opacity: 0; transform: translate(0px, 0px) scale(0.2) rotate(0deg); }\n` +
       `  18% { opacity: 1; }\n` +
