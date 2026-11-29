@@ -763,6 +763,24 @@ const garden = atom({ plugin: 'fuji-serenity', key: 'garden' } as const, null as
   shape: 'garden-1',
 })
 
+// The motion test: /fuji-motion-test cycles off -> test A -> test B -> off.
+const motionTest = atom({ plugin: 'fuji-serenity', key: 'motionTest' } as const, 0, { shape: 'motion-test-1' })
+
+// One big, slow, obvious motion: a sun gliding across the sky and a square turning. If
+// this doesn't move, the app is holding all background animation still.
+const MOTION_TEST =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">' +
+  '<style>' +
+  '.sun { animation: glide 6s ease-in-out infinite alternate; }' +
+  '.box { transform-box: fill-box; transform-origin: center; animation: turn 8s linear infinite; }' +
+  '@keyframes glide { from { transform: translateX(0px); } to { transform: translateX(1000px); } }' +
+  '@keyframes turn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }' +
+  '</style>' +
+  '<rect width="1600" height="1000" fill="#dbe7f3"/>' +
+  '<circle class="sun" cx="300" cy="300" r="90" fill="#f2a65a"/>' +
+  '<rect class="box" x="740" y="620" width="120" height="120" rx="12" fill="#3f6fa3"/>' +
+  '</svg>'
+
 let openedGarden = false
 
 // Taps draw on their own see-through layer over the scene. The scene's own drawing never
@@ -784,6 +802,10 @@ export const register: Register = on => {
     await $.command.register({
       name: 'fuji-garden',
       description: 'Open the Fuji garden panel: press a button for a burst of sakura, sushi or kimono',
+    })
+    await $.command.register({
+      name: 'fuji-motion-test',
+      description: 'Check whether the app animates the background: cycles test A, test B, then back to Fuji',
     })
 
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
@@ -821,6 +843,21 @@ export const register: Register = on => {
     return { text: 'Fuji garden opened. Press a button for a burst.' }
   })
 
+  on('command.run', { command: 'fuji-motion-test' }, async $ => {
+    let mode = 0
+    await update($, motionTest, current => {
+      mode = (current + 1) % 3
+      return mode
+    })
+    const text = [
+      'Motion test off: back to Fuji.',
+      'Motion test A (interactive drawing): does the orange sun glide and the blue square turn? Run /fuji-motion-test again for test B.',
+      'Motion test B (image drawing): does the orange sun glide and the blue square turn? Run /fuji-motion-test again to return to Fuji.',
+    ][mode]
+
+    return { text: text ?? 'Motion test changed.' }
+  })
+
   // A click or tap on the Fuji scene pops a burst of Japanese treats where it landed.
   on('ui.pointer', async ($, e, next) => {
     if (SEASONS.some(s => e.scene === `fuji-${s}`)) {
@@ -840,6 +877,14 @@ export const register: Register = on => {
 
     if (named === undefined) {
       return next(e)
+    }
+
+    // The motion test replaces the scene with one simple moving drawing.
+    const test = await read($, motionTest)
+    if (test === 1 || test === 2) {
+      const { Svg } = $.ui.resolve(e)
+
+      return <Svg source={MOTION_TEST} alt="Motion test: a sun gliding and a square turning" isInteractive={test === 1} />
     }
 
     // Where the app docks panels beside the chat (desktop), open the garden once on its

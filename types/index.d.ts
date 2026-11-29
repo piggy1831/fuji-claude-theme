@@ -9,6 +9,8 @@ declare module 'claude-code' {
     'fuji-serenity': {
       burst: Shaped<Burst | null>
       garden: Shaped<GardenBurst | null>
+      // The motion test: 0 off, 1 interactive drawing, 2 image drawing.
+      motionTest: Shaped<number>
     }
   }
 }
