@@ -616,7 +616,7 @@ const MOTION = `
 }
 `
 
-const buildScene = (season: Season) => {
+const buildScene = (season: Season, light = false) => {
   const snow = SNOW_DEF[season]
   const css = SEASON_CSS[season]
   const falling = fallers(season)
@@ -700,12 +700,12 @@ ${BIRDS}
 </g>
 </g>
 <rect x="0" y="610" width="1600" height="110" fill="url(#haze)"/>
-<g class="cloud">
+${light ? "<g>" : "<g class=\"cloud\">"}
 <ellipse cx="560" cy="575" rx="260" ry="46" fill="url(#cg)"/>
 <ellipse cx="700" cy="556" rx="200" ry="40" fill="url(#cgold)"/>
 <ellipse cx="820" cy="580" rx="220" ry="42" fill="url(#cg)"/>
 </g>
-<g class="cloud2">
+${light ? "<g>" : "<g class=\"cloud2\">"}
 <ellipse cx="1180" cy="612" rx="240" ry="36" fill="url(#cg)"/>
 </g>
 <path class="hf" d="M0 690 Q160 650 330 672 T700 668 T1060 674 T1400 664 T1600 676 L1600 716 L0 716 Z"/>
@@ -732,11 +732,11 @@ ${CROWNS}
 </g>
 ${SWANS}
 ${falling.svg}
-<g class="posl"><g class="swl">
+<g class="posl"><g${light ? "" : " class=\"swl\""}>
 ${BRANCH_LEFT}${winter ? SNOWLINE_LEFT : ''}
 ${decorate(season, LEFT)}
 </g></g>
-<g class="posr"><g class="swr2">
+<g class="posr"><g${light ? "" : " class=\"swr2\""}>
 ${BRANCH_RIGHT}${winter ? SNOWLINE_RIGHT : ''}
 ${decorate(season, RIGHT)}
 </g></g>
@@ -763,8 +763,10 @@ const garden = atom({ plugin: 'fuji-serenity', key: 'garden' } as const, null as
   shape: 'garden-1',
 })
 
-// The motion test: /fuji-motion-test cycles off -> test A -> test B -> off.
-const motionTest = atom({ plugin: 'fuji-serenity', key: 'motionTest' } as const, 0, { shape: 'motion-test-1' })
+// The motion test: /fuji-motion-test cycles off -> C -> D -> E -> off.
+// C: the full Fuji scene as one drawing. D: the same with branches and clouds held still.
+// E: the simple moving sun inside the two-layer setup the theme normally uses.
+const motionTest = atom({ plugin: 'fuji-serenity', key: 'motionTest' } as const, 0, { shape: 'motion-test-2' })
 
 // One big, slow, obvious motion: a sun gliding across the sky and a square turning. If
 // this doesn't move, the app is holding all background animation still.
@@ -805,7 +807,7 @@ export const register: Register = on => {
     })
     await $.command.register({
       name: 'fuji-motion-test',
-      description: 'Check whether the app animates the background: cycles test A, test B, then back to Fuji',
+      description: 'Find out why the background holds still: cycles tests C, D and E, then back to Fuji',
     })
 
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
@@ -846,13 +848,14 @@ export const register: Register = on => {
   on('command.run', { command: 'fuji-motion-test' }, async $ => {
     let mode = 0
     await update($, motionTest, current => {
-      mode = (current + 1) % 3
+      mode = (current + 1) % 4
       return mode
     })
     const text = [
       'Motion test off: back to Fuji.',
-      'Motion test A (interactive drawing): does the orange sun glide and the blue square turn? Run /fuji-motion-test again for test B.',
-      'Motion test B (image drawing): does the orange sun glide and the blue square turn? Run /fuji-motion-test again to return to Fuji.',
+      'Test C (full Fuji, one drawing): do the swans bob, birds fly, leaves fall and branches sway? Run /fuji-motion-test again for test D.',
+      'Test D (Fuji with branches and clouds still): do the swans bob, birds fly and leaves fall? Run /fuji-motion-test again for test E.',
+      'Test E (the sun in two layers): does the sun glide and the square turn? Run /fuji-motion-test again to return to Fuji.',
     ][mode]
 
     return { text: text ?? 'Motion test changed.' }
@@ -879,12 +882,27 @@ export const register: Register = on => {
       return next(e)
     }
 
-    // The motion test replaces the scene with one simple moving drawing.
+    // The motion test draws one of three test backgrounds in place of the usual one.
     const test = await read($, motionTest)
     if (test === 1 || test === 2) {
       const { Svg } = $.ui.resolve(e)
+      const scene = test === 1 ? sceneFor(named) : buildScene(named, true)
 
-      return <Svg source={MOTION_TEST} alt="Motion test: a sun gliding and a square turning" isInteractive={test === 1} />
+      return <Svg source={scene} alt={`Motion test: Fuji in ${named}`} isInteractive />
+    }
+    if (test === 3) {
+      const { Box, Svg } = $.ui.resolve(e)
+
+      return (
+        <Box key="fuji" position="relative" width="100%" height="100%">
+          <Box key="scene" width="100%" height="100%">
+            <Svg source={MOTION_TEST} alt="Motion test: a sun gliding and a square turning" isInteractive />
+          </Box>
+          <Box key="taps" position="absolute" top={0} left={0} width="100%" height="100%">
+            <Svg source={tapLayer(null)} alt="Empty tap layer" isInteractive />
+          </Box>
+        </Box>
+      )
     }
 
     // Where the app docks panels beside the chat (desktop), open the garden once on its
