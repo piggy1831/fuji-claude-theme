@@ -6,7 +6,7 @@
 // flashes: one ring a press, and each thing crosses a spot once.
 
 import {
-  abs, clamp, cos, floor, fract, length, max, min, mix, mod, picture, pointer, pointerCount, pointers, shader, shapes,
+  abs, clamp, cos, PI, floor, fract, length, max, min, mix, mod, picture, pointer, pointerCount, pointers, shader, shapes,
   sin, size, smoothstep, step, table, values, vec2, vec3, vec4,
 } from 'claude-code/shader'
 
@@ -238,11 +238,16 @@ const HARMONY = vec3(0.86, 0.9, 0.96)
 // How far a point is outside an oval of half-width `w` and half-height `h`, roughly in points.
 const oval = (q: vec2, w: number, h: number) => (length(vec2(q.x / w, q.y / h)) - 1) * min(w, h)
 
-// How far a point is outside a plain box (negative inside).
-const bar = (q: vec2, w: number, h: number) => max(abs(q.x) - w, abs(q.y) - h)
+// How far a point is outside a box with softly rounded corners (negative inside), so
+// nothing looks cut from card.
+const soft = (q: vec2, w: number, h: number) => {
+  const r = min(1.8, min(w, h) * 0.6)
+  const d = vec2(abs(q) - vec2(w - r, h - r))
+  return length(vec2(max(d.x, 0), max(d.y, 0))) + min(max(d.x, d.y), 0) - r
+}
 
-// Soft coverage from a distance, about one point of softening.
-const cover = (d: number) => clamp(0.5 - d * 0.6, 0, 1)
+// Soft coverage from a distance, a little over a point of softening.
+const cover = (d: number) => clamp(0.5 - d * 0.5, 0, 1)
 
 // One faint ring a press, widening and fading within 0.6 seconds.
 const ring = picture(p => {
@@ -278,9 +283,17 @@ const items = shapes(
     const out = 1 - (1 - t / LIFE) * (1 - t / LIFE)
     const dist = path.z * out
     // Items drift outwards, then sink as they slow.
-    const centre = vec2(ptr.at.x + path.x * dist, ptr.at.y + path.y * dist - 22 * t * t)
+    const tumbles = HOW.at(kind).x
+    // Petals and leaves sway from side to side as they sink, like real ones on the air.
+    const sway = tumbles * 5 * sin(t * 6 + i * 1.7) * out
+    const centre = vec2(ptr.at.x + path.x * dist + sway, ptr.at.y + path.y * dist - 22 * t * t)
     // Petals and leaves tumble; the rest only rock a little, so they stay easy to recognise.
-    const spin = HOW.at(kind).x > 0.5 ? spinRow.x + t * spinRow.y : 0.35 * sin(spinRow.x + t * spinRow.y * 1.5)
+    const spin = tumbles > 0.5 ? spinRow.x + t * spinRow.y : 0.35 * sin(spinRow.x + t * spinRow.y * 1.5)
+    // Each thing pops out small and grows with a little bounce, settling by a quarter second.
+    const grow = clamp(t / 0.28, 0, 1)
+    const pop = 0.35 + 0.65 * grow + 0.12 * sin(grow * PI)
+    // Petals and leaves also turn over in the air, showing their thin side and their back.
+    const flip = tumbles > 0.5 ? cos(t * (4 + spinRow.z * 3) + i) : 1
     const corner = CORNER.at(vertex)
     const reach = HALF * path.w
     const spot = vec2(centre + corner * reach)
@@ -288,14 +301,16 @@ const items = shapes(
     return {
       at: vec4((spot.x / max(size.x, 1)) * 2 - 1, (spot.y / max(size.y, 1)) * 2 - 1, 0, 1),
       a: vec4(corner.x * HALF, corner.y * HALF, kind, spin),
-      b: vec4(fade, 0, 0, 0),
+      b: vec4(fade, pop, flip, 0),
     }
   },
   spot => {
     const kind = floor(spot.a.z + 0.5)
     const cs = cos(spot.a.w)
     const sn = sin(spot.a.w)
-    const q = vec2(spot.a.x * cs + spot.a.y * sn, spot.a.y * cs - spot.a.x * sn)
+    const turned = vec2(vec2(spot.a.x * cs + spot.a.y * sn, spot.a.y * cs - spot.a.x * sn) / max(spot.b.y, 0.2))
+    const flip = spot.b.z
+    const q = vec2(turned.x / max(abs(flip), 0.12), turned.y)
     const bodyRow = BODY.at(kind)
     const topRow = TOP.at(kind)
     const bandRow = BAND.at(kind)
@@ -304,22 +319,29 @@ const items = shapes(
     // Narrowing the body towards its top makes a pointed petal and a three-cornered onigiri.
     const taper = max(1 - bodyRow.w * clamp(by / bodyRow.z, -1, 1), 0.2)
     const boxy = how.w > 0.5
-    const bodyD = boxy ? bar(vec2(q.x / taper, by), bodyRow.y, bodyRow.z) : oval(vec2(q.x / taper, by), bodyRow.y, bodyRow.z)
+    const bodyD = boxy ? soft(vec2(q.x / taper, by), bodyRow.y, bodyRow.z) : oval(vec2(q.x / taper, by), bodyRow.y, bodyRow.z)
     const body = cover(bodyD)
     // A faint darker rim, so a white onigiri still shows on white snow.
-    const rim = body - cover(bodyD + (boxy ? 0.9 : 1.4))
+    const rim = body - cover(bodyD + 1.6)
     const topQ = vec2(q.x - topRow.w, q.y - topRow.x)
-    const top = cover(boxy ? bar(topQ, topRow.y, topRow.z) : oval(topQ, topRow.y, topRow.z))
+    const top = cover(boxy ? soft(topQ, topRow.y, topRow.z) : oval(topQ, topRow.y, topRow.z))
     const shape = max(body, top)
     const bandX = how.z > 0.5 ? abs(q.x) - bandRow.w : q.x - bandRow.w
-    const bandAlone = cover(bar(vec2(bandX, q.y - bandRow.x), bandRow.y, bandRow.z))
+    const bandAlone = cover(soft(vec2(bandX, q.y - bandRow.x), bandRow.y, bandRow.z))
     const band = how.y > 0.5 ? bandAlone * shape : bandAlone
     const fill = mix(mix(BODY_COLOUR.at(kind), TOP_COLOUR.at(kind), top), BAND_COLOUR.at(kind), band)
     // A kimono's white collar: a V from the shoulders down to the obi.
     const vee = abs(abs(q.x) - (q.y + 0.5) * 0.42) - 0.9
     const collar = how.w > 1.5 ? cover(vee) * step(-0.5, q.y) * step(q.y, 7.5) * shape * (1 - band) : 0
-    const dressed = mix(mix(fill, vec3(fill * 0.72), rim * (1 - top)), vec3(0.97, 0.96, 0.94), collar)
-    const tint = mix(dressed, HARMONY, 0.14)
+    const dressed = mix(mix(fill, vec3(fill * 0.84), rim * (1 - top)), vec3(0.97, 0.96, 0.94), collar)
+    // Soft light from the upper left: brighter at the top, a touch darker below, with a
+    // gentle sheen, so each thing looks rounded rather than flat. The back of a turning
+    // petal or leaf is a little darker.
+    const light = 1.06 + 0.14 * clamp((q.y - q.x * 0.5) / 12, -1, 1)
+    const sheen = (1 - smoothstep(0, 7, length(vec2(q.x + 4, q.y - 5)))) * 0.28 * (1 - band) * (1 - collar)
+    const back = flip < 0 ? 0.86 : 1
+    const lit = mix(vec3(dressed * light * back), vec3(1, 1, 1), sheen)
+    const tint = mix(lit, HARMONY, 0.12)
     const a = max(shape, band) * spot.b.x * 0.95
     return vec4(tint * a, a)
   },
