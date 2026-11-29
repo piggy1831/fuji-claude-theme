@@ -29,7 +29,8 @@ while the words stay clear. Your own messages keep the app's normal bubble.
   turns up too. Every colour leans slightly towards the theme's soft blue-white, so a
   burst always looks like one family. The mix changes with every tap. The scene keeps moving the whole time; the burst is
   drawn on top of it.
-- **Fuji garden panel:** a small panel with **Sakura**, **Sushi**, **Kimono** and
+- **Fuji garden panel:** a small panel with things drifting down in the season (sakura
+  petals, green leaves, maple leaves or snow) and **Sakura**, **Sushi**, **Kimono** and
   **Surprise me** buttons, each setting off its own burst of sakura, sushi, onigiri, kimono, paper fans, lanterns, a daruma or a torii gate. On desktop it opens beside the
   chat by itself; anywhere, type `/fuji-garden` to open it. The phone app doesn't place
   panels beside the chat, so there it opens only with `/fuji-garden`.

@@ -98,15 +98,70 @@ export const burstMarkup = (id: number, x: number, y: number, kind: GardenKind, 
   )
 }
 
-// The Fuji garden panel's own small picture: a calm sky, a little Fuji and a lake.
-export const GARDEN_SCENE =
-  '<defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1">' +
-  '<stop offset="0" stop-color="#cfe0f1"/><stop offset="1" stop-color="#f6efe6"/></linearGradient></defs>' +
-  '<rect width="100%" height="100%" fill="url(#gsky)"/>' +
-  '<svg width="100%" height="100%" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">' +
-  '<path d="M40 150 L140 70 Q150 64 160 70 L260 150 Z" fill="#9fb3c9"/>' +
-  '<path d="M140 70 Q150 64 160 70 L184 89 L176 87 L170 95 L163 88 L156 98 L150 89 L143 97 L136 88 L128 95 L122 87 L116 89 Z" fill="#ffffff"/>' +
-  '<rect x="0" y="150" width="300" height="50" fill="#d2e0ec"/>' +
-  '<path d="M60 150 L140 182 Q150 186 160 182 L240 150 Z" fill="#9fb3c9" opacity="0.25"/>' +
-  '<circle cx="250" cy="40" r="14" fill="#f6d9a6" opacity="0.8"/>' +
-  '</svg>'
+// The Fuji garden panel's own small picture: no second mountain, just a soft sky in the
+// season's light with things drifting down through it: sakura petals in spring, green
+// leaves in summer, red and gold maple leaves in autumn and snow in winter. Each one sinks,
+// sways and turns at its own pace, so the panel feels alive without asking for attention.
+export type GardenSeason = 'spring' | 'summer' | 'autumn' | 'winter'
+
+const SKY: Record<GardenSeason, [string, string]> = {
+  spring: ['#fbe9f0', '#f6f9fc'],
+  summer: ['#e4f2e7', '#f5fbf7'],
+  autumn: ['#fbecdc', '#f8f4ee'],
+  winter: ['#d3e0ef', '#eef3f9'],
+}
+
+const MAPLE =
+  'M0 -9 L2 -4 L7 -6 L5 -1 L9 1 L4 2 L5 7 L0 4 L-5 7 L-4 2 L-9 1 L-5 -1 L-7 -6 L-2 -4 Z'
+const LEAF = 'M0 -8 C 5 -4 5 4 0 8 C -5 4 -5 -4 0 -8 Z'
+
+const drifter = (season: GardenSeason, i: number) => {
+  const tone = seeded(i * 7 + 3)
+  if (season === 'spring') {
+    const fill = tone < 0.5 ? '#f7b8cb' : '#fbd3df'
+    return `<path d="${PETAL}" fill="${fill}" transform="translate(0 8) scale(0.85)"/>`
+  }
+  if (season === 'summer') {
+    const fill = tone < 0.5 ? '#7fb26a' : '#5f9a45'
+    return `<path d="${LEAF}" fill="${fill}"/><path d="M0 -7 L0 7" stroke="#4a7d35" stroke-width="0.7"/>`
+  }
+  if (season === 'autumn') {
+    const fill = tone < 0.4 ? '#e0452b' : tone < 0.75 ? '#f08a2c' : '#f4c045'
+    return `<path d="${MAPLE}" fill="${fill}"/><path d="M0 3 L0 10" stroke="${fill}" stroke-width="1"/>`
+  }
+  const r = (2.6 + tone * 2.4).toFixed(1)
+  return `<circle r="${r}" fill="#ffffff" opacity="0.95"/><circle r="${(Number(r) * 0.45).toFixed(1)}" cx="-0.6" cy="-0.6" fill="#ffffff"/>`
+}
+
+export const gardenScene = (season: GardenSeason) => {
+  const [top, bottom] = SKY[season]
+  const count = season === 'winter' ? 18 : 12
+  // Snow falls slowly and nearly straight; petals and leaves sway and tumble more.
+  const swayBy = season === 'winter' ? 6 : 16
+  const turnBy = season === 'winter' ? 0 : 160
+  let css =
+    `@keyframes gfall { from { transform: translateY(-24px); } to { transform: translateY(228px); } }\n` +
+    `@keyframes gsway { from { transform: translateX(-${swayBy}px) rotate(-${turnBy / 2}deg); } ` +
+    `to { transform: translateX(${swayBy}px) rotate(${turnBy / 2}deg); } }\n`
+  let items = ''
+  for (let i = 0; i < count; i++) {
+    const x = Math.round(12 + seeded(i * 17.3 + 11) * 276)
+    const fall = (season === 'winter' ? 11 : 8) + seeded(i * 29.1 + 23) * 5
+    const sway = 2.4 + seeded(i * 7.7 + 37) * 2
+    const delay = -(seeded(i * 41.9 + 51) * fall)
+    const size = (0.75 + seeded(i * 13.1 + 67) * 0.5).toFixed(2)
+    css +=
+      `.gf${i} { animation: gfall ${fall.toFixed(1)}s linear ${delay.toFixed(1)}s infinite; }\n` +
+      `.gs${i} { animation: gsway ${sway.toFixed(1)}s ease-in-out ${(-sway * seeded(i * 23.3 + 81)).toFixed(1)}s infinite alternate; }\n`
+    items +=
+      `<g transform="translate(${x} 0)"><g class="gf${i}"><g class="gs${i}">` +
+      `<g transform="scale(${size})">${drifter(season, i)}</g></g></g></g>`
+  }
+  return (
+    `<defs><linearGradient id="gsky-${season}" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>` +
+    `<style>${css}</style>` +
+    `<rect width="100%" height="100%" fill="url(#gsky-${season})"/>` +
+    items
+  )
+}

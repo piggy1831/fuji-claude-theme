@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { Register, ThemeMessageRule, ThemeSetArgs } from 'claude-code'
 
 import type { GardenBurst, GardenKind } from '../types'
-import { burstMarkup, GARDEN_SCENE } from './bursts.js'
+import { burstMarkup, gardenScene } from './bursts.js'
 import { makeColors } from './make-colors.js'
 
 // Calm white and dark blue, with a living Mount Fuji scene that follows the season in Japan:
@@ -782,10 +782,12 @@ const garden = atom({ plugin: 'fuji-serenity', key: 'garden' } as const, null as
 })
 
 let openedGarden = false
+// The season the scene shows, for the Fuji garden panel's own picture.
+let shownSeason: Season = 'autumn'
 
-const gardenPicture = (last: GardenBurst | null) =>
+const gardenPicture = (season: Season, last: GardenBurst | null) =>
   '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200">' +
-  GARDEN_SCENE +
+  gardenScene(season) +
   (last === null ? '' : burstMarkup(last.id, 0.5, 0.42, last.kind, 70)) +
   '</svg>'
 
@@ -808,6 +810,7 @@ export const register: Register = on => {
     } catch (error) {
       $.ui.log(`fuji-serenity: could not read the date, showing autumn (${String(error)})`)
     }
+    shownSeason = season
 
     let set
     try {
@@ -882,7 +885,7 @@ export const register: Register = on => {
       return (
         <Box flexDirection="column">
           <Text bold>Fuji garden</Text>
-          <Svg source={gardenPicture(last)} alt="A little Mount Fuji by a lake" width={300} height={200} isInteractive />
+          <Svg source={gardenPicture(shownSeason, last)} alt={`Things drifting down in ${shownSeason}`} width={300} height={200} isInteractive />
           <Box flexDirection="row">
             <Button key="sakura" label="Sakura" onPress={pop('sakura')} />
             <Button key="sushi" label="Sushi" onPress={pop('sushi')} />
