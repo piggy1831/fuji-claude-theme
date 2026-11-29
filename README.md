@@ -36,8 +36,7 @@ while the words stay clear. Your own messages keep the app's normal bubble.
 
 ## Install
 
-This repository is private, so your computer needs a GitHub login for git first
-(an SSH key, or `gh auth login` then `gh auth setup-git`).
+No GitHub account or login is needed.
 
 At the prompt of a Claude Code terminal session:
 
@@ -55,6 +54,13 @@ In the desktop app: click + next to the prompt box, then Plugins, Add marketplac
 `piggy1831/fuji-claude-theme`, then Add plugin.
 
 The theme draws in the desktop and mobile apps, not in the terminal.
+
+To update later:
+
+```
+claude plugin marketplace update fuji-claude-theme
+claude plugin update fuji-serenity@fuji-claude-theme
+```
 
 ## What it can access
 
