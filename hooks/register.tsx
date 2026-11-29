@@ -853,12 +853,16 @@ export const register: Register = on => {
     const picture = <Svg source={sceneFor(named)} alt={`Mount Fuji in ${named} above a still lake with swans`} isInteractive />
 
     // One drawing, never redrawn by a tap. On desktop a GPU layer over it answers each press
-    // with a soft burst of sakura petals by itself; the phone app shows the scene alone.
+    // with a little burst by itself (sakura petals in spring, Japanese treats otherwise); the phone app shows the scene alone.
     if (e.surface !== 'desktop') {
       return picture
     }
 
-    return <Shader module="./taps.ts">{picture}</Shader>
+    return (
+      <Shader module="./taps.ts" values={{ spring: named === 'spring' ? 1 : 0 }}>
+        {picture}
+      </Shader>
+    )
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {

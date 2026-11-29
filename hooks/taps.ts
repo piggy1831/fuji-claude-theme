@@ -1,13 +1,13 @@
 // A soft burst of cute Japanese things wherever you press the Fuji scene, drawn on the GPU
 // over the scene. The scene itself is never redrawn, so its own slow motion carries on.
-// Each press sends out one faint ring and ten small things: sakura petals, nigiri sushi,
-// onigiri and a daruma, mixed differently for each press. They drift outwards, sink a
+// Each press sends out one faint ring and ten small things: in spring, sakura petals; in
+// the other seasons, nigiri sushi, onigiri and daruma, mixed differently for each press. They drift outwards, sink a
 // little and fade, all gone within about 1.2 seconds. Nothing flashes: one ring a press,
 // and each thing crosses a spot once.
 
 import {
   abs, clamp, cos, floor, fract, length, max, min, mix, mod, picture, pointer, pointerCount, pointers, shader, shapes,
-  sin, size, smoothstep, table, vec2, vec3, vec4,
+  sin, size, smoothstep, table, values, vec2, vec3, vec4,
 } from 'claude-code/shader'
 
 const ITEMS = 10
@@ -52,8 +52,12 @@ const SPIN = table([
   [5.3073, -2.4864, 0.283],
   [5.7096, 1.0159, 0.981],
 ])
-// What each slot holds: 0 a sakura petal, 1 nigiri sushi, 2 onigiri, 3 a daruma.
-const KIND = table([0, 1, 0, 2, 0, 3, 0, 1, 0, 2])
+// 1 in spring, the sakura season, else 0: set by the theme from the season it shows.
+const season = values({ spring: [0, 1] })
+
+// What each slot holds outside spring: 1 nigiri sushi, 2 onigiri, 3 a daruma. In spring
+// every slot is a sakura petal (0) instead.
+const KIND = table([1, 2, 1, 3, 2, 1, 2, 3, 1, 2])
 
 // Every item is drawn from the same three parts, sized per kind, so each costs the same:
 // a body (oval), a top (oval, over the body) and a band (box, kept inside the other two).
@@ -136,7 +140,7 @@ const items = shapes(
     const spinRow = SPIN.at(i)
     // Each press starts the mix at a different slot, picked from where it landed.
     const shift = floor(fract(sin(ptr.at.x * 0.0731 + ptr.at.y * 0.1173) * 437.5) * ITEMS)
-    const kind = KIND.at(mod(i + shift, ITEMS))
+    const kind = season.spring > 0.5 ? 0 : KIND.at(mod(i + shift, ITEMS))
     const out = 1 - (1 - t / LIFE) * (1 - t / LIFE)
     const dist = path.z * out
     // Items drift outwards, then sink as they slow.
